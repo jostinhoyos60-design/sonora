@@ -1,0 +1,109 @@
+"use client";
+import { useEffect, useState } from "react";
+
+export default function HitsExplorer() {
+  const [hits, setHits] = useState([]);
+  const [generos, setGeneros] = useState([]);
+  const [q, setQ] = useState("");
+  const [genero, setGenero] = useState("");
+  const [cargando, setCargando] = useState(true);
+  const [sonando, setSonando] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/generos").then((r) => r.json()).then(setGeneros).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setCargando(true);
+      const p = new URLSearchParams();
+      if (q) p.set("q", q);
+      if (genero) p.set("genero", genero);
+      fetch(`/api/hits?${p}`)
+        .then((r) => r.json())
+        .then((d) => setHits(Array.isArray(d) ? d : []))
+        .finally(() => setCargando(false));
+    }, 300); // espera 300ms al escribir
+    return () => clearTimeout(t);
+  }, [q, genero]);
+
+  async function reproducir(c) {
+    setSonando(c.id);
+    const res = await fetch("/api/reproducciones", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cancion_id: c.id }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      setHits((prev) =>
+        prev.map((h) => (h.id === c.id ? { ...h, reproducciones: data.total } : h))
+      );
+    }
+    if (c.url_audio) new Audio(c.url_audio).play().catch(() => {});
+  }
+
+  return (
+    <section className="section">
+      <div className="container">
+        <h1 className="title is-2">🎵 Hits del momento</h1>
+        <p className="subtitle">Lo más escuchado en Sonora</p>
+
+        <div className="columns">
+          <div className="column is-two-thirds">
+            <input
+              className="input is-medium"
+              placeholder="Buscar canción o artista..."
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <div className="column">
+            <div className="select is-medium is-fullwidth">
+              <select value={genero} onChange={(e) => setGenero(e.target.value)}>
+                <option value="">Todos los géneros</option>
+                {generos.map((g) => (
+                  <option key={g.id} value={g.id}>{g.nombre}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {cargando && <progress className="progress is-small is-primary" max="100" />}
+        {!cargando && hits.length === 0 && (
+          <div className="notification is-warning">No se encontraron canciones.</div>
+        )}
+
+        <div className="columns is-multiline">
+          {hits.map((c, i) => (
+            <div key={c.id} className="column is-one-third">
+              <div className={`card ${sonando === c.id ? "has-background-primary-light" : ""}`}>
+                {c.portada && (
+                  <div className="card-image">
+                    <figure className="image is-square">
+                      <img src={c.portada} alt={c.titulo} />
+                    </figure>
+                  </div>
+                )}
+                <div className="card-content">
+                  <p className="title is-5">#{i + 1} {c.titulo}</p>
+                  <p className="subtitle is-6">{c.artista}</p>
+                  <div className="tags">
+                    {c.genero && <span className="tag is-info">{c.genero}</span>}
+                    <span className="tag is-light">▶ {c.reproducciones}</span>
+                  </div>
+                </div>
+                <footer className="card-footer">
+                  <a className="card-footer-item" onClick={() => reproducir(c)}>
+                    ▶ Reproducir
+                  </a>
+                </footer>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
