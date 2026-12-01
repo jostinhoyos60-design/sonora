@@ -4,7 +4,7 @@ Página musical para escuchar a tus artistas y hits favoritos del momento.
 Proyecto final de Desarrollo Web (Grupo 2).
 
 **Sitio en línea:** https://sonora-one-drab.vercel.app/
-**Video de sustentación:** _(pendiente)_
+**Video de sustentación:** https://youtu.be/QcNRTzd3hfQ?si=fB43jsOPTbjHaMna
 
 ## Tecnologías
 
