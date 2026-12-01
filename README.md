@@ -22,7 +22,7 @@ Proyecto final de Desarrollo Web (Grupo 2).
 
 | Integrante | Módulo |
 |---|---|
-| **Justin** | Usuarios y biblioteca personal: registro, login, perfil, playlists y favoritos |
+| **Jostin** | Usuarios y biblioteca personal: registro, login, perfil, playlists y favoritos |
 | **Samuel** | Catálogo y reproductor: artistas, canciones, reproductor de audio con cola |
 | **Mateo** | Descubrimiento y hits: página de inicio con ranking, buscador, filtro por género, contador de reproducciones |
 
