@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePlayer } from "./Reproductor";
 
 export default function HitsExplorer() {
+  const player = usePlayer();
   const [hits, setHits] = useState([]);
   const [generos, setGeneros] = useState([]);
   const [q, setQ] = useState("");
@@ -28,6 +30,12 @@ export default function HitsExplorer() {
   }, [q, genero]);
 
   async function reproducir(c) {
+    // Si es la misma canción, solo pausa o reanuda (sin contar otra reproducción)
+    if (player.actual?.id === c.id) {
+      player.reproducir(c);
+      return;
+    }
+
     setSonando(c.id);
     const res = await fetch("/api/reproducciones", {
       method: "POST",
@@ -40,7 +48,14 @@ export default function HitsExplorer() {
         prev.map((h) => (h.id === c.id ? { ...h, reproducciones: data.total } : h))
       );
     }
-    if (c.url_audio) new Audio(c.url_audio).play().catch(() => {});
+    if (c.url_audio) {
+      player.reproducir({
+        id: c.id,
+        titulo: c.titulo,
+        artista: c.artista || c.artista_nombre || "",
+        url_audio: c.url_audio,
+      });
+    }
   }
 
   return (
