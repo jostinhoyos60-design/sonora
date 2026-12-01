@@ -111,7 +111,4 @@ public/audio/              Archivos mp3
 | `/api/playlist/[id]` | DELETE | Eliminar playlist |
 | `/api/playlist/[id]/canciones` | POST, DELETE | Agregar o quitar canciones de una playlist |
 
-## Notas
 
-- Las reproducciones del ranking que vienen de `limpiar_demo.sql` son **simuladas**, solo para la demo.
-- Los mp3 de `public/audio/` son de uso académico para la presentación en clase. No deben publicarse en un sitio abierto sin los derechos correspondientes.
