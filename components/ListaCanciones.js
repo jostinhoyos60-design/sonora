@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePlayer } from "./Reproductor";
+import { useFavoritos } from "./useFavoritos";
 
 function formato(seg) {
   if (!seg) return "-";
@@ -9,6 +10,7 @@ function formato(seg) {
 
 export default function ListaCanciones({ canciones }) {
   const { reproducir, agregarACola, actual, sonando, cola } = usePlayer();
+  const favs = useFavoritos();
 
   return (
     <div className="table-container">
@@ -43,6 +45,13 @@ export default function ListaCanciones({ canciones }) {
                     </button>
                     <button className="button" onClick={() => agregarACola(c)}>
                       {enCola ? "✓ En cola" : "+ Cola"}
+                    </button>
+                    <button
+                      className={`button ${favs.esFavorito(c.id) ? "is-danger" : ""}`}
+                      onClick={() => favs.alternar(c.id)}
+                      title="Favorito"
+                    >
+                      {favs.esFavorito(c.id) ? "♥" : "♡"}
                     </button>
                   </div>
                 </td>

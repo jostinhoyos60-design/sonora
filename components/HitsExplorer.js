@@ -1,15 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePlayer } from "./Reproductor";
+import { useFavoritos } from "./useFavoritos";
 
 export default function HitsExplorer() {
   const player = usePlayer();
+  const favs = useFavoritos();
+  // La tarjeta activa y el botón dependen del reproductor global (se limpian solos)
+  const sonandoId = player.actual?.id ?? null;
+  const estaSonando = (id) => sonandoId === id && player.sonando;
   const [hits, setHits] = useState([]);
   const [generos, setGeneros] = useState([]);
   const [q, setQ] = useState("");
   const [genero, setGenero] = useState("");
   const [cargando, setCargando] = useState(true);
-  const [sonando, setSonando] = useState(null);
 
   useEffect(() => {
     fetch("/api/generos").then((r) => r.json()).then(setGeneros).catch(() => {});
@@ -36,7 +40,6 @@ export default function HitsExplorer() {
       return;
     }
 
-    setSonando(c.id);
     const res = await fetch("/api/reproducciones", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -93,7 +96,10 @@ export default function HitsExplorer() {
         <div className="columns is-multiline">
           {hits.map((c, i) => (
             <div key={c.id} className="column is-one-third">
-              <div className={`card ${sonando === c.id ? "has-background-primary-light" : ""}`}>
+              <div
+                className="card"
+                style={sonandoId === c.id ? { border: "2px solid #00d1b2" } : undefined}
+              >
                 {c.portada && (
                   <div className="card-image">
                     <figure className="image is-square">
@@ -111,7 +117,10 @@ export default function HitsExplorer() {
                 </div>
                 <footer className="card-footer">
                   <a className="card-footer-item" onClick={() => reproducir(c)}>
-                    ▶ Reproducir
+                    {estaSonando(c.id) ? "⏸ Pausar" : "▶ Reproducir"}
+                  </a>
+                  <a className="card-footer-item" onClick={() => favs.alternar(c.id)}>
+                    {favs.esFavorito(c.id) ? "♥ Favorita" : "♡ Favorito"}
                   </a>
                 </footer>
               </div>
